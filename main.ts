@@ -1,6 +1,7 @@
-// BIG CAT entrypoint (Node 22, standard library only). The game itself is the static
-// spot-the-difference game under game/: two giant cats side by side, twelve levels,
-// sixty differences that all live on the cat, ninety seconds per level, no libraries
+// TURNTABLE CAT entrypoint (Node 22, standard library only). The game itself is the
+// static spot-the-difference game under game/: two giant cats on turntables either
+// side of one candle, 48 cats, 480 differences (five front, five round the back),
+// spinning melts candle time, no libraries
 // and no network requests. This program hands that game in: it copies game/ and the
 // four screenshots/ beside this file into the output directory and writes dossier.json
 // there with the vendored make.fun library, which is the summary the judge reads.

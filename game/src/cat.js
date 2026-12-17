@@ -38,8 +38,8 @@ export function drawBackdrop(c, x, y, w, h, level) {
   c.fillStyle = grad; c.fillRect(x, y, w, h);
   c.save();
   c.beginPath(); c.rect(x, y, w, h); c.clip();
-  c.globalAlpha = 0.2; c.fillStyle = "#ffffff"; c.strokeStyle = "#ffffff";
-  for (let i = 0; i < 14; i++) {
+  c.globalAlpha = 0.12; c.fillStyle = "#ffffff"; c.strokeStyle = "#ffffff";
+  for (let i = 0; i < 8; i++) {
     const px = x + ((i * 173) % w), py = y + ((i * 211) % (h - 90)) + 30;
     if (level.pattern === "stars") { star(c, px, py, 20, "#ffffff"); }
     else if (level.pattern === "moons") {
@@ -65,7 +65,7 @@ export function drawCat(c, x, y, w, h, level, alt, t) {
   const cx = x + w / 2;
   const bob = Math.sin(t * 1.7) * 5;
   const headY = y + h * 0.44 + bob;
-  const R = w * 0.355;                       // the head alone is most of the panel
+  const R = w * 0.375;                       // the head alone is most of the panel
   const blink = (t % 3.7) > 3.55;
   const has = (id) => alt.has(id);
 
@@ -206,12 +206,146 @@ export function drawCat(c, x, y, w, h, level, alt, t) {
     line(c, cx - 24, headY + R * 1.02 + 10, cx + 24, headY + R * 1.02 + 10, 6, INK);
     circle(c, cx, headY + R * 1.02 + 20, 7, INK);
   }
-  if (level.name === "KING CAT") {                      // the final cat wears a crown
+  if (level.name.startsWith("KING CAT")) {              // the final cat wears a crown
     const cy = headY - R * 1.02;
     c.beginPath();
     c.moveTo(cx - 84, cy + 44); c.lineTo(cx - 84, cy - 30); c.lineTo(cx - 42, cy + 8);
     c.lineTo(cx, cy - 52); c.lineTo(cx + 42, cy + 8); c.lineTo(cx + 84, cy - 30); c.lineTo(cx + 84, cy + 44);
     c.closePath(); shape(c, "#ffd60a");
     circle(c, cx, cy + 20, 13, "#e63946"); circle(c, cx - 48, cy + 24, 10, "#4361ee"); circle(c, cx + 48, cy + 24, 10, "#2ec4b6");
+  }
+}
+
+// The wooden turntable both cats stand on: a fat pedestal with a spin arrow,
+// so the screenshot reads "these cats rotate" in two seconds.
+export function drawTurntable(c, x, y, w, h, angle, sideLabel) {
+  const cx = x + w / 2, baseY = y + h - 26;
+  c.beginPath(); c.ellipse(cx, baseY, w * 0.46, 44, 0, 0, Math.PI * 2);
+  shape(c, "#8a5a2b", 7);
+  c.beginPath(); c.ellipse(cx, baseY - 14, w * 0.46, 44, 0, 0, Math.PI * 2);
+  shape(c, "#c98a4b", 7);
+  c.beginPath(); c.ellipse(cx, baseY - 14, w * 0.34, 30, 0, 0, Math.PI * 2);
+  c.lineWidth = 5; c.strokeStyle = "#8a5a2b"; c.stroke();
+  // spokes sweep round as the table turns
+  for (let i = 0; i < 6; i++) {
+    const a = angle + (i * Math.PI) / 3;
+    line(c, cx, baseY - 14, cx + Math.cos(a) * w * 0.44, baseY - 14 + Math.sin(a) * 40, 6, "#8a5a2b");
+  }
+  // big curved spin arrow over the pedestal rim
+  c.beginPath(); c.ellipse(cx, baseY - 14, w * 0.47, 48, 0, Math.PI * 1.08, Math.PI * 1.62);
+  c.lineWidth = 13; c.strokeStyle = "#ffd60a"; c.lineCap = "round"; c.stroke();
+  const ax = cx + Math.cos(Math.PI * 1.62) * w * 0.47, ay = baseY - 14 + Math.sin(Math.PI * 1.62) * 48;
+  c.beginPath(); c.moveTo(ax - 4, ay - 26); c.lineTo(ax + 30, ay + 4); c.lineTo(ax - 22, ay + 12);
+  c.closePath(); shape(c, "#ffd60a", 5);
+  c.font = "900 34px \"Arial Black\", Arial, sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.lineWidth = 6; c.strokeStyle = INK; c.lineJoin = "round";
+  c.strokeText(sideLabel, cx, baseY + 2);
+  c.fillStyle = "#ffffff"; c.fillText(sideLabel, cx, baseY + 2);
+}
+
+// The BACK of the same giant cat: no face, just ears, stripes, collar, patch,
+// tail rings and paw — the five slips that hide round here live on these.
+export function drawCatBack(c, x, y, w, h, level, alt, t) {
+  const cx = x + w / 2;
+  const bob = Math.sin(t * 1.7) * 5;
+  const headY = y + h * 0.42 + bob;
+  const R = w * 0.375;
+  const has = (id) => alt.has(id);
+
+  // tail curling up the right side, ringed — one ring count changes
+  const sway = Math.sin(t * 2.1) * 14;
+  c.beginPath();
+  c.moveTo(cx + R * 0.72, y + h * 0.94);
+  c.bezierCurveTo(cx + R * 1.32, y + h * 0.92, cx + R * 1.3 + sway, y + h * 0.62, cx + R * 1.08 + sway, y + h * 0.7);
+  c.lineWidth = 52; c.strokeStyle = INK; c.lineCap = "round"; c.stroke();
+  c.lineWidth = 38; c.strokeStyle = level.fur; c.stroke();
+  const tipX = cx + R * 1.08 + sway, tipY = y + h * 0.7;
+  const rings = has("backTail") ? 1 : 3;
+  for (let i = 0; i < rings; i++) circle(c, tipX - i * 4, tipY + i * 34, 22 - i * 2, level.dark);
+  if (has("backTail")) star(c, tipX, tipY - 6, 30, "#ffd60a");
+
+  // body: one big back, patch shape is a slip
+  ellipse(c, cx, y + h * 0.97, R * 1.02, h * 0.34, level.fur);
+  if (has("backPatch")) heart(c, x + w * 0.5, y + h * 0.88, 58, level.belly);
+  else ellipse(c, x + w * 0.5, y + h * 0.88, R * 0.42, h * 0.11, level.belly);
+  if (has("backStar")) star(c, x + w * 0.28, y + h * 0.82, 40, "#ffd60a");
+  else circle(c, x + w * 0.28, y + h * 0.82, 28, level.dark);
+  if (has("backSpot")) heart(c, x + w * 0.72, y + h * 0.82, 42, "#ff3860");
+  else circle(c, x + w * 0.72, y + h * 0.82, 32, level.dark);
+
+  // back paws: one turns teal when changed
+  for (const side of [-1, 1]) {
+    const pawX = cx + side * R * 0.58, pawY = y + h * 0.955;
+    ellipse(c, pawX, pawY, 62, 40, side < 0 && has("backPaw") ? "#00c2a8" : level.fur);
+    for (let i = 0; i < 4; i++) line(c, pawX - 30 + i * 20, pawY - 22, pawX - 30 + i * 20, pawY + 6, 6, INK);
+  }
+
+  // ears from behind: inner ear hidden, one ear tip changes colour
+  for (const side of [-1, 1]) {
+    const ex = cx + side * R * 0.72, ey = headY - R * 0.78;
+    c.beginPath();
+    c.moveTo(ex - side * 18, ey + 86);
+    c.lineTo(ex + side * 66, ey - 74);
+    c.lineTo(ex + side * 118, ey + 58);
+    c.closePath(); shape(c, level.fur);
+    c.beginPath();
+    c.moveTo(ex + side * 30, ey + 30);
+    c.lineTo(ex + side * 64, ey - 52);
+    c.lineTo(ex + side * 96, ey + 34);
+    c.closePath();
+    shape(c, side < 0 && has("backEar") ? "#00c2a8" : level.dark, 5);
+  }
+
+  // back of the giant head: stripes run down it, count is a slip
+  circle(c, cx, headY, R, level.fur);
+  const stripes = has("backStripe") ? [-0.42, 0.42] : [-0.46, 0, 0.46];
+  for (const s of stripes) {
+    c.beginPath();
+    c.moveTo(cx + s * R, headY - R * 0.92);
+    c.quadraticCurveTo(cx + s * R * 1.12, headY - R * 0.2, cx + s * R * 0.8, headY + R * 0.55);
+    c.lineWidth = 20; c.strokeStyle = level.dark; c.lineCap = "round"; c.stroke();
+  }
+  // fur pattern so the back reads as a cat, not a blank oval: shoulder
+  // swirls, spine dashes and pale patches, identical in both pictures
+  c.globalAlpha = 0.18; c.fillStyle = level.belly;
+  for (const [dx, dy, rx, ry] of [[-0.52, -0.18, 0.3, 0.2], [0.55, 0.28, 0.32, 0.22], [-0.2, 0.62, 0.36, 0.18]]) {
+    c.beginPath(); c.ellipse(cx + dx * R, headY + dy * R, rx * R, ry * R, dx, 0, Math.PI * 2); c.fill();
+  }
+  c.globalAlpha = 1;
+  c.globalAlpha = 0.55;
+  for (let i = 0; i < 4; i++)
+    line(c, cx - 20, headY - R * 0.55 + i * R * 0.34, cx + 20, headY - R * 0.55 + i * R * 0.34, 11, level.dark);
+  c.globalAlpha = 1;
+  if (has("backBow")) {
+    const bx = x + w * 0.72, by = y + h * 0.18 + bob;
+    ellipse(c, bx - 44, by, 48, 30, "#ff3860", -0.5);
+    ellipse(c, bx + 44, by, 48, 30, "#ff3860", 0.5);
+    circle(c, bx, by, 20, "#ffd60a");
+  } else {
+    const bx = x + w * 0.72, by = y + h * 0.18 + bob;
+    ellipse(c, bx - 26, by, 29, 18, "#4cc9f0", -0.5);
+    ellipse(c, bx + 26, by, 29, 18, "#4cc9f0", 0.5);
+    circle(c, bx, by, 13, "#ffffff");
+  }
+
+  // collar from behind, plus a scarf knot that grows when changed
+  c.beginPath();
+  c.ellipse(cx, headY + R * 0.55, R * 0.78, R * 0.42, 0, Math.PI * 0.15, Math.PI * 0.85);
+  c.lineWidth = 34; c.strokeStyle = INK; c.stroke();
+  c.lineWidth = 24; c.strokeStyle = has("backCollar") ? "#00b8a9" : level.collar; c.stroke();
+  const kx = x + w * 0.68, ky = y + h * 0.72 + bob;
+  if (has("backScarf")) {
+    circle(c, kx, ky, 34, "#ff3860");
+    c.beginPath(); c.moveTo(kx, ky + 20); c.lineTo(kx + 54, ky + 120); c.lineTo(kx + 6, ky + 132);
+    c.closePath(); shape(c, "#ff3860", 5);
+  } else circle(c, kx, ky, 20, level.collar);
+  if (level.name.startsWith("KING CAT")) {
+    const cy = headY - R * 1.02;
+    c.beginPath();
+    c.moveTo(cx - 84, cy + 44); c.lineTo(cx - 84, cy - 30); c.lineTo(cx - 42, cy + 8);
+    c.lineTo(cx, cy - 52); c.lineTo(cx + 42, cy + 8); c.lineTo(cx + 84, cy - 30); c.lineTo(cx + 84, cy + 44);
+    c.closePath(); shape(c, "#ffd60a");
+    circle(c, cx, cy + 20, 13, "#e63946");
   }
 }
